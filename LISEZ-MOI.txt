@@ -1,0 +1,55 @@
+LFWTO - APPLICATION ANDROID (version 1.2)
+==========================================
+
+1) CONSTRUIRE L'APK
+-------------------
+a. Sur github.com, ouvre ton depot et remplace tout son contenu par celui du dossier LFWTO
+   (le dossier cache ".github" doit y etre : c'est lui qui construit l'APK).
+b. Clique sur "Commit changes".
+c. Onglet "Actions" > "Build APK" : attends la coche verte (environ 5 minutes).
+d. Clique sur le build > "Artifacts" > "LFWTO-apk" > decompresse > installe "app-debug.apk".
+   (Si Android refuse la mise a jour, desinstalle d'abord l'ancienne version.)
+
+2) LES ONGLETS
+--------------
+Accueil / Matchs : le site lfwto.dz (garde en cache pour les pages deja ouvertes).
+Match Day        : direct automatique, prochain direct et dernieres videos YouTube.
+Plus             : Notifications (cloche), Arbitrage (Google Doc direct), Facebook, Contact, Partager.
+
+3) NOUVEAUTES DE LA VERSION 1.2
+-------------------------------
+- Historique de notifications, gere depuis un Google Sheet.
+- Notifications push (gratuites) : actives des que google-services.json est ajoute dans le dossier app/.
+- Sans configuration, ces pages affichent des exemples ("Mode demonstration") et l'app fonctionne comme avant.
+- Voir GUIDE-CONTENU.txt pour tout configurer pas a pas.
+
+4) FICHIERS A MODIFIER SOI-MEME
+-------------------------------
+- app/src/main/assets/config.json : identifiant du Google Sheet, empreinte du code arbitres et cle YouTube Data API v3 (youtubeApiKey) pour detecter le prochain direct. L’URL des matchs de la semaine est déjà configurée pour ce dépôt.
+- app/src/main/assets/plus.html   : ligne CONTACT={tel:"",email:"",adresse:"",horaires:""} (vide = non affiche).
+- Le lien Google Doc des designations est ouvert directement depuis Plus > Arbitrage.
+- Pour afficher automatiquement le prochain direct programme, renseigner youtubeApiKey dans config.json. Sans cette cle, le lecteur du direct et les dernieres videos restent accessibles, mais YouTube ne fournit pas au flux RSS les horaires des lives programmes.
+- app/google-services.json         : a ajouter pour activer les notifications (fichier public, sans secret).
+
+5) SECURITE
+-----------
+- Ne mets JAMAIS la cle de service Firebase dans l'application ni sur GitHub (elle va uniquement dans le script Google).
+- Le Google Sheet est lu publiquement : rien de confidentiel dedans.
+
+6) PUBLICATION SUR LE PLAY STORE (plus tard)
+--------------------------------------------
+Il faut un compte developpeur Google Play (payant), une version signee et une politique de confidentialite.
+Le numero de version se change dans app/build.gradle.kts (versionCode / versionName).
+
+
+7) ONGLET « MATCHS DE LA SEMAINE »
+-----------------------------------------
+- Un onglet indépendant affiche les rencontres de la semaine en cours, toutes catégories confondues.
+- Les données sont extraites de l'article officiel « Programmation du Week-end » sur lfwto.dz.
+- Le programme U13 est également récupéré depuis le PDF lié à cet article.
+- Le workflow « Synchroniser les matchs de la semaine » tourne toutes les 30 minutes et publie data/matchs-semaine.json. Il installe ses dépendances depuis requirements.txt.
+- Après avoir envoyé les fichiers sur GitHub, lance une première synchronisation manuelle : Actions > Synchroniser les matchs de la semaine > Run workflow. Le JSON sera créé et publié ; les exécutions suivantes seront automatiques.
+- L'application actualise les données toutes les 30 minutes et conserve la dernière version reçue hors connexion.
+- Le dépôt GitHub doit être public pour que l'application puisse lire le fichier JSON brut sans authentification.
+- Dans Settings > Actions > General > Workflow permissions, autoriser « Read and write permissions » pour que le script puisse publier le JSON.
+- Les commits du dossier data/ ne déclenchent pas une nouvelle compilation APK.

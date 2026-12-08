@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.LFWTO" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#0B7A3E</item>
+        <item name="colorSecondaryContainer">#1F5A3A</item>
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:statusBarColor">#0B3D24</item>
+        <item name="android:navigationBarColor">#0F2A1B</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">#09100D</item>
+    </style>
+</resources>

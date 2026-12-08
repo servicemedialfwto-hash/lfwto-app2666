@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_home" android:icon="@drawable/ic_home" android:title="Accueil" />
+    <item android:id="@+id/nav_matches" android:icon="@drawable/ic_cal" android:title="Matchs" />
+    <item android:id="@+id/nav_week" android:icon="@drawable/ic_week" android:title="Semaine" />
+    <item android:id="@+id/nav_live" android:icon="@drawable/ic_play" android:title="Match Day" />
+    <item android:id="@+id/nav_more" android:icon="@drawable/ic_more" android:title="Plus" />
+</menu>

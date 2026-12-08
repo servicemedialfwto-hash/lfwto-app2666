@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matchs de la semaine – LFWTO</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark}
+html,body{min-height:100%;background:#09100d;color:#eef5f0;font-family:system-ui,-apple-system,Roboto,sans-serif}
+body{padding:18px 15px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 18px}
+h1{font-size:22px;line-height:1.2;font-weight:850;letter-spacing:.1px}
+.sub{font-size:12px;color:#9eafa4;margin-top:5px}
+#reload{border:1px solid #31513e;background:#13251a;color:#dff4e5;border-radius:12px;width:42px;height:42px;font-size:20px}
+#week{font-size:12px;color:#9eafa4;margin:0 0 14px}
+#state{font-size:13px;color:#b5c4ba;line-height:1.5;margin:8px 0 14px}
+.section{margin:18px 0 0}
+.section h2{font-size:14px;letter-spacing:.6px;color:#8ed0a2;text-transform:uppercase;margin:0 0 9px;padding-left:2px}
+.card{background:#111d16;border:1px solid #263b2d;border-radius:15px;padding:13px;margin:0 0 9px;box-shadow:0 4px 16px #0002}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9eafa4;font-size:11px;margin-bottom:10px}
+.day{font-weight:750;color:#d6e6da}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px;font-weight:750;font-size:15px;line-height:1.25}
+.team:last-child{text-align:right}.vs{font-size:10px;color:#8da096;font-weight:800}
+.venue{margin-top:10px;font-size:12px;color:#aebdb3;display:flex;gap:6px;align-items:flex-start}
+.status{display:inline-block;color:#ffd18b;background:#49331b;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:800}
+.foot{margin-top:22px;border-top:1px solid #23342a;padding-top:12px;color:#82958a;font-size:10px;line-height:1.5}
+.empty{border:1px dashed #36503f;border-radius:14px;padding:22px 16px;text-align:center;color:#a9b9ae;line-height:1.5;font-size:13px}
+.hidden{display:none!important}
+</style></head><body>
+<header><div><h1>Matchs de la semaine</h1><div class="sub">Ligue de Football de la Wilaya de Tizi-Ouzou</div></div><button id="reload" aria-label="Actualiser">↻</button></header>
+<div id="week"></div><div id="state">Chargement des rencontres…</div><main id="list"></main>
+<div class="foot" id="updated">Les rencontres sont synchronisées automatiquement toutes les 30 minutes depuis le site officiel.</div>
+<script>
+var APP_CONFIG=__CONFIG__;
+var $=function(s){return document.querySelector(s)};
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function prettyDate(s){var d=new Date(s+"T12:00:00");return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+function prettyTime(s){return s||'Horaire à confirmer'}
+function render(data,error){var list=$('#list');list.innerHTML='';
+ if(!data){$('#state').textContent=error||'Les rencontres ne sont pas disponibles pour le moment.';return}
+ var matches=Array.isArray(data.matches)?data.matches:[];
+ $('#week').textContent=data.weekStart&&data.weekEnd?'Semaine du '+prettyDate(data.weekStart)+' au '+prettyDate(data.weekEnd):'';
+ if(!matches.length){$('#state').textContent='Aucune rencontre programmée pour cette semaine.'}
+ else{$('#state').textContent=matches.length+' rencontre'+(matches.length>1?'s':'')+' programmée'+(matches.length>1?'s':'')+' cette semaine.'}
+ var groups={};matches.forEach(function(m){var k=m.category||'Autres';(groups[k]||(groups[k]=[])).push(m)});
+ Object.keys(groups).sort(function(a,b){var order=['Honneur','U20','U17','U15','U13'];return order.indexOf(a)-order.indexOf(b)}).forEach(function(cat){
+  var section=document.createElement('section');section.className='section';var h=document.createElement('h2');h.textContent=cat;section.appendChild(h);
+  groups[cat].sort(function(a,b){return (a.date+' '+(a.time||'99:99')).localeCompare(b.date+' '+(b.time||'99:99'))}).forEach(function(m){
+   var c=document.createElement('article');c.className='card';var status=m.status?'<span class="status">'+esc(m.status)+'</span>':'';
+   c.innerHTML='<div class="meta"><span class="day">'+esc(prettyDate(m.date))+(m.group?' · '+esc(m.group):'')+'</span><span>'+esc(prettyTime(m.time))+'</span></div><div class="teams"><span class="team">'+esc(m.home)+'</span><span class="vs">VS</span><span class="team">'+esc(m.away)+'</span></div>'+(m.venue?'<div class="venue">⌖ '+esc(m.venue)+'</div>':'')+(status?'<div style="margin-top:9px">'+status+'</div>':'');section.appendChild(c);
+  });list.appendChild(section);
+ });
+ $('#updated').textContent='Dernière synchronisation des données : '+(data.generatedAt?new Date(data.generatedAt).toLocaleString('fr-FR'):'inconnue')+'. Source : site officiel LFWTO.'+(error?' '+error:'');
+}
+window.onWeekMatches=function(raw,error){var data=null;try{if(raw)data=JSON.parse(raw)}catch(e){}render(data,error)};
+$('#reload').onclick=function(){if(window.Native&&Native.refreshWeekMatches)Native.refreshWeekMatches();$('#state').textContent='Actualisation des rencontres…'};
+if(window.Native&&Native.getWeekMatches)Native.getWeekMatches();else $('#state').textContent='Service de synchronisation indisponible.';
+setInterval(function(){if(document.visibilityState==='visible'&&window.Native&&Native.refreshWeekMatches)Native.refreshWeekMatches()},30*60*1000);
+</script></body></html>
